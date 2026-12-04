@@ -6,13 +6,13 @@ import { C, F } from '@/theme';
 
 import { Icon, Stars } from './ui';
 
-export function ReviewItem({ review }: { review: Review }) {
+export function ReviewItem({ review, divider = true }: { review: Review; divider?: boolean }) {
   const initials = review.author
     .split(' ')
     .map((p) => p[0])
     .join('');
   return (
-    <View style={styles.item}>
+    <View style={[styles.item, !divider && { borderTopWidth: 0 }]}>
       <View style={[styles.avatar, { backgroundColor: review.color }]}>
         <Text style={styles.avatarText}>{initials}</Text>
       </View>

@@ -22,6 +22,7 @@ export interface MyReview {
   title: string;
   body: string;
 }
+export type ChartLayout = 'list' | 'grid';
 export interface AppState {
   hydrated: boolean;
   installs: Record<string, InstallEntry>;
@@ -31,6 +32,8 @@ export interface AppState {
   myReviews: Record<string, MyReview>;
   searchHistory: string[];
   welcomeDismissed: boolean;
+  /** How the chart tabs (Top Paid, Top Free, ...) lay out their apps; switched from the overflow menu. */
+  chartLayout: ChartLayout;
   settings: Settings;
 }
 
@@ -54,6 +57,7 @@ const SEED: AppState = {
   myReviews: {},
   searchHistory: [],
   welcomeDismissed: false,
+  chartLayout: 'list',
   settings: {
     notifications: true,
     autoUpdate: 'wifi',
@@ -79,6 +83,7 @@ type Action =
   | { type: 'search/add'; query: string }
   | { type: 'search/clear' }
   | { type: 'welcome/dismiss' }
+  | { type: 'chartLayout'; layout: ChartLayout }
   | { type: 'settings'; patch: Partial<Settings> };
 
 const uniq = (xs: string[]) => Array.from(new Set(xs));
@@ -143,6 +148,8 @@ function reducer(state: AppState, a: Action): AppState {
       return { ...state, searchHistory: [] };
     case 'welcome/dismiss':
       return { ...state, welcomeDismissed: true };
+    case 'chartLayout':
+      return { ...state, chartLayout: a.layout };
     case 'settings':
       return { ...state, settings: { ...state.settings, ...a.patch } };
   }

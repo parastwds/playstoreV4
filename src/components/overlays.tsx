@@ -3,7 +3,7 @@ import { Animated, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimens
 
 import { C, F } from '@/theme';
 
-import { Tap } from './ui';
+import { Tap, useLetterbox } from './ui';
 
 export interface MenuItem {
   label: string;
@@ -21,6 +21,7 @@ const ITEM_H = 48;
 
 export function OverlayProvider({ children }: { children: React.ReactNode }) {
   const { width, height } = useWindowDimensions();
+  const letterbox = useLetterbox();
   const [menu, setMenu] = useState<{ anchor: { x: number; y: number }; items: MenuItem[] } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [fade] = useState(() => new Animated.Value(0));
@@ -43,7 +44,7 @@ export function OverlayProvider({ children }: { children: React.ReactNode }) {
 
   const menuH = (menu?.items.length ?? 0) * ITEM_H;
   const left = menu ? Math.max(8, Math.min(menu.anchor.x - MENU_W, width - MENU_W - 4)) : 0;
-  const top = menu ? Math.max(8, Math.min(menu.anchor.y, height - menuH - 56)) : 0;
+  const top = menu ? Math.max(8 + letterbox.top, Math.min(menu.anchor.y, height - letterbox.bottom - menuH - 56)) : 0;
 
   return (
     <Ctx.Provider value={value}>
@@ -68,7 +69,7 @@ export function OverlayProvider({ children }: { children: React.ReactNode }) {
         ) : null}
       </Modal>
       {message ? (
-        <Animated.View pointerEvents="none" style={[styles.toastWrap, { opacity: fade }]}>
+        <Animated.View pointerEvents="none" style={[styles.toastWrap, { opacity: fade, bottom: 96 + letterbox.bottom }]}>
           <View style={styles.toast}>
             <Text style={styles.toastText}>{message}</Text>
           </View>

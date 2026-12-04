@@ -57,6 +57,9 @@ export default function Search() {
     <Screen>
       <ActionBar variant="neutral" actions={[overflowAction(showMenu, storeMenu())]}>
         <View style={styles.field}>
+          {/* Holo text-field bracket: the underline turns up at both ends. */}
+          <View pointerEvents="none" style={[styles.tick, { left: 0 }]} />
+          <View pointerEvents="none" style={[styles.tick, { right: 0 }]} />
           <TextInput
             value={text}
             onChangeText={setText}
@@ -102,9 +105,13 @@ export default function Search() {
   );
 }
 
+const FIELD_LINE = 'rgba(255,255,255,0.45)';
+
 const styles = StyleSheet.create({
-  field: { flex: 1, flexDirection: 'row', alignItems: 'center', alignSelf: 'center', marginLeft: 8, marginRight: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.45)', height: 34 },
-  input: { flex: 1, color: C.white, fontFamily: F.regular, fontSize: 18, paddingVertical: 0, height: 32, outlineWidth: 0 },
+  field: { flex: 1, flexDirection: 'row', alignItems: 'center', alignSelf: 'center', marginLeft: 8, marginRight: 4, borderBottomWidth: 1, borderBottomColor: FIELD_LINE, height: 34 },
+  // Sits on top of the bottom border (absolute children are laid out inside it), so the corners don't double up.
+  tick: { position: 'absolute', bottom: 0, width: 1, height: 4, backgroundColor: FIELD_LINE },
+  input: { flex: 1, color: C.white, fontFamily: F.regular, fontSize: 18, paddingVertical: 0, paddingLeft: 6, height: 32, outlineWidth: 0 },
   clear: { width: 34, height: 32, alignItems: 'center', justifyContent: 'center' },
   suggest: { backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: '#E2E2E2' },
   suggestInner: { height: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 },

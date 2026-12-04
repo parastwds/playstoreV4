@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { overflowAction, searchAction, storeMenu } from '@/components/menus';
+import { overflowAction, searchAction, storeMenu, useChartLayoutItem } from '@/components/menus';
 import { useOverlays } from '@/components/overlays';
 import { listTabs } from '@/components/StoreTabs';
 import { TabbedPager, type TabDef } from '@/components/TabbedPager';
@@ -48,6 +48,7 @@ export default function Store() {
   const params = useLocalSearchParams<{ kind: string; tab?: string }>();
   const kind = asKind(params.kind);
   const { showMenu } = useOverlays();
+  const layoutItem = useChartLayoutItem();
   const tabs = useMemo<TabDef[]>(
     () => [{ key: 'categories', label: 'CATEGORIES', render: () => <Categories kind={kind} /> }, ...listTabs(kind)],
     [kind],
@@ -56,7 +57,7 @@ export default function Store() {
   const initial = Math.max(0, tabs.findIndex((t) => t.key === params.tab));
   return (
     <Screen>
-      <ActionBar title={kind === 'games' ? 'Games' : 'Apps'} actions={[searchAction(), overflowAction(showMenu, storeMenu())]} />
+      <ActionBar title={kind === 'games' ? 'Games' : 'Apps'} actions={[searchAction(), overflowAction(showMenu, [layoutItem, ...storeMenu()])]} />
       <TabbedPager tabs={tabs} initial={initial} />
     </Screen>
   );

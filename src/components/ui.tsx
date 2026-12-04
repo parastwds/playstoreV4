@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -12,6 +13,7 @@ import {
   StyleSheet,
   Text,
   type TextStyle,
+  useWindowDimensions,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -22,6 +24,19 @@ import { BRAND, C, F, S } from '@/theme';
 
 export type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 export const Icon = MaterialCommunityIcons;
+
+/** Holo overflow glyph: three stacked squares (the Material icon font only has round dots). */
+export function OverflowDots({ size, color }: { size: number; color: string }) {
+  const dot = Math.round(size * 0.17);
+  const gap = Math.max(2, Math.round(size * 0.1));
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', gap }}>
+      <View style={{ width: dot, height: dot, backgroundColor: color }} />
+      <View style={{ width: dot, height: dot, backgroundColor: color }} />
+      <View style={{ width: dot, height: dot, backgroundColor: color }} />
+    </View>
+  );
+}
 
 /** Pressable with the flat Holo-blue pressed highlight (Holo had no ripples). */
 export function Tap({ style, children, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
@@ -82,14 +97,32 @@ function WebNavBar() {
   );
 }
 
+const NO_LETTERBOX = { top: 0, bottom: 0 };
+
+/**
+ * Extra black bands, beyond the safe-area insets, that cut the app down to a shorter phone's height
+ * (see S.simScreen) and centre it on the physical screen. Zero on web, where the viewport sets the size.
+ */
+export function useLetterbox() {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  if (Platform.OS === 'web' || !S.simScreen) return NO_LETTERBOX;
+  const black = height - (S.simScreen - S.statusBar - S.navBar);
+  if (black <= insets.top + insets.bottom) return NO_LETTERBOX;
+  // Split the black evenly, but never let either band be thinner than its inset.
+  const top = Math.min(Math.max(insets.top, Math.round(black / 2)), black - insets.bottom);
+  return { top: top - insets.top, bottom: black - top - insets.bottom };
+}
+
 export function Screen({ children, bg = C.pageBg }: { children: React.ReactNode; bg?: string }) {
   const insets = useSafeAreaInsets();
+  const letterbox = useLetterbox();
   const web = Platform.OS === 'web';
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
-      {web ? <WebStatusBar /> : <View style={{ height: insets.top, backgroundColor: C.black }} />}
+      {web ? <WebStatusBar /> : <View style={{ height: insets.top + letterbox.top, backgroundColor: C.black }} />}
       <View style={{ flex: 1, paddingLeft: insets.left, paddingRight: insets.right }}>{children}</View>
-      {web ? <WebNavBar /> : <View style={{ height: insets.bottom, backgroundColor: C.black }} />}
+      {web ? <WebNavBar /> : <View style={{ height: insets.bottom + letterbox.bottom, backgroundColor: C.black }} />}
     </View>
   );
 }
@@ -97,7 +130,8 @@ export function Screen({ children, bg = C.pageBg }: { children: React.ReactNode;
 /** Top offset of the area below the action bar, for anchoring popups. */
 export function useChromeTop() {
   const insets = useSafeAreaInsets();
-  return (Platform.OS === 'web' ? S.statusBar : insets.top) + S.actionBar;
+  const letterbox = useLetterbox();
+  return (Platform.OS === 'web' ? S.statusBar : insets.top + letterbox.top) + S.actionBar;
 }
 
 // ---------------------------------------------------------------------------
@@ -105,9 +139,12 @@ export function useChromeTop() {
 
 export type BarVariant = 'apps' | 'neutral';
 const BAR = {
-  apps: { bg: C.actionBarApps, edge: '#7F9030' },
-  neutral: { bg: C.actionBarNeutral, edge: '#565656' },
+  apps: { bg: C.actionBarApps, edge: '#7F9030', dots: true },
+  neutral: { bg: C.actionBarNeutral, edge: '#565656', dots: true },
 } as const;
+
+/** Holo's action bar was not flat: it carried a fine dot texture on a 2dp lattice. Tiled from a 48x12pt transparent PNG whose mask was measured from a Play Store 4.0 screenshot. */
+const BAR_DOTS = require('../../assets/bar-dots.png');
 
 export interface BarAction {
   icon: IconName;
@@ -139,6 +176,7 @@ export function ActionBar({
   return (
     <View style={{ zIndex: 2 }}>
       <View style={[styles.bar, { backgroundColor: bar.bg, borderBottomColor: bar.edge }]}>
+        {bar.dots ? <Image source={BAR_DOTS} resizeMode="repeat" style={styles.barDots} /> : null}
         {showUp ? (
           <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityLabel="Navigate up" style={styles.barUpTap}>
             {up}
@@ -175,7 +213,7 @@ function BarButton({ action }: { action: BarAction }) {
         else action.onPress({ x: 0, y: 0 });
       }}>
       <View ref={ref} collapsable={false} style={styles.barBtnInner}>
-        <Icon name={action.icon} size={action.icon === 'dots-vertical' ? 26 : 27} color={C.white} />
+        {action.icon === 'dots-vertical' ? <OverflowDots size={26} color={C.white} /> : <Icon name={action.icon} size={27} color={C.white} />}
       </View>
     </Tap>
   );
@@ -328,9 +366,11 @@ export function HoloDialog({
   buttons?: { label: string; onPress: () => void }[];
   branded?: boolean;
 }) {
+  // Keeps the dialog centred in the visible part of the screen, between the letterbox bands.
+  const letterbox = useLetterbox();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.scrim}>
+      <View style={[styles.scrim, { paddingTop: 40 + letterbox.top, paddingBottom: 40 + letterbox.bottom }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close dialog" />
         <View style={styles.dialog}>
           {title ? (
@@ -387,6 +427,7 @@ export const styles = StyleSheet.create({
   webNavBtn: { width: 96, alignItems: 'center', justifyContent: 'center' },
 
   bar: { height: S.actionBar, flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 2 },
+  barDots: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
   barUpTap: { justifyContent: 'center', paddingRight: 6 },
   barUp: { flexDirection: 'row', alignItems: 'center', paddingLeft: 3 },
   barTitle: { flex: 1, alignSelf: 'center', color: C.white, fontFamily: F.regular, fontSize: 18, marginLeft: 2 },
@@ -401,8 +442,8 @@ export const styles = StyleSheet.create({
   chipBigText: { color: C.white, fontFamily: F.regular, fontSize: 14 },
   section: { height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 16, paddingRight: 16 },
   sectionText: { flex: 1, color: C.heading, fontFamily: F.lightItalic, fontSize: 20 },
-  holoBtn: { height: 24, alignItems: 'center', justifyContent: 'center' },
-  holoBtnText: { color: C.white, fontFamily: F.regular, fontSize: 14 },
+  holoBtn: { height: 32, alignItems: 'center', justifyContent: 'center' },
+  holoBtnText: { color: C.white, fontFamily: F.regular, fontSize: 16 },
   body: { color: C.textSecondary, fontFamily: F.regular, fontSize: 15, lineHeight: 22 },
 
   scrim: { flex: 1, backgroundColor: C.scrim, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 40 },

@@ -45,10 +45,16 @@ export const F = {
 
 export const S = {
   statusBar: 25,
-  actionBar: 48,
-  tabStrip: 46,
+  actionBar: 58,
+  tabStrip: 52,
   navBar: 48,
   gap: 4,
+  /**
+   * Height in dp of the phone being imitated, status and navigation bars included (the reference
+   * screenshots are 640). On a taller device the app is cut down to this, centred, with black above
+   * and below. Set to 0 to use the whole screen.
+   */
+  simScreen: 760,
 } as const;
 
 export const money = (n: number) => `$${n.toFixed(2)}`;

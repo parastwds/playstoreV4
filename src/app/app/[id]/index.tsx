@@ -107,8 +107,8 @@ function Details({ app, action }: { app: App; action?: string }) {
 
       {/* Pinned header: icon, name, developer and the action buttons. */}
       <View style={styles.header}>
-        <View style={{ position: 'absolute', left: 4, top: 4 }}>
-          <AppIcon app={app} size={96} />
+        <View style={{ position: 'absolute', left: 8, top: 9 }}>
+          <AppIcon app={app} size={120} />
         </View>
         <View style={styles.headText}>
           <Text numberOfLines={1} style={styles.name}>
@@ -140,7 +140,7 @@ function Details({ app, action }: { app: App; action?: string }) {
                 ) : (
                   <HoloButton label="Open" variant="dark" onPress={() => toast(`${app.name} would open here`)} />
                 )}
-                <HoloButton label="Uninstall" variant="dark" onPress={() => setDialog('uninstall')} style={{ marginTop: 4 }} />
+                <HoloButton label="Uninstall" variant="dark" onPress={() => setDialog('uninstall')} style={{ marginTop: 6 }} />
               </>
             ) : owned ? (
               <HoloButton label="Install" onPress={() => setDialog('permissions')} />
@@ -217,22 +217,25 @@ function Details({ app, action }: { app: App; action?: string }) {
           <Expandable text={app.description} lines={5} />
         </View>
 
-        <Text style={styles.hBlock}>Reviews</Text>
+        <Text style={[styles.hBlock, styles.reviewsHead]}>Reviews</Text>
         <View style={styles.ratings}>
+          {/* The box stretches to the height of the five histogram rows beside it. */}
           <View style={styles.avgBox}>
             <View style={styles.avgHead}>
               <Text style={styles.avgHeadText}>Average</Text>
             </View>
-            <Text style={styles.avgNum}>{app.rating.toFixed(1)}</Text>
-            <Stars rating={app.rating} size={11} />
-            <Text style={styles.avgCount}>{withCommas(app.ratingCount)}</Text>
+            <View style={styles.avgBody}>
+              <Text style={styles.avgNum}>{app.rating.toFixed(1)}</Text>
+              <Stars rating={app.rating} size={13} />
+              <Text style={styles.avgCount}>{withCommas(app.ratingCount)}</Text>
+            </View>
           </View>
-          <View style={{ flex: 1, marginLeft: 10 }}>
+          <View style={{ flex: 1, marginLeft: 12 }}>
             {app.histogram.map((n, i) => (
               <View key={i} style={styles.histRow}>
                 <Text style={styles.histLabel}>{5 - i === 1 ? '1 star' : `${5 - i} stars`}</Text>
-                <View style={{ flex: 1, height: 18, justifyContent: 'center' }}>
-                  <View style={{ height: 17, width: `${Math.max(2, (n / maxBar) * 100)}%`, backgroundColor: '#C9C9C9' }} />
+                <View style={{ flex: 1, justifyContent: 'center' }}>
+                  <View style={{ height: 21, width: `${Math.max(2, (n / maxBar) * 100)}%`, backgroundColor: '#C9C9C9' }} />
                 </View>
                 <Text style={styles.histCount}>{withCommas(n)}</Text>
               </View>
@@ -240,7 +243,7 @@ function Details({ app, action }: { app: App; action?: string }) {
           </View>
         </View>
         {reviews.map((r, i) => (
-          <ReviewItem key={i} review={r} />
+          <ReviewItem key={i} review={r} divider={i > 0} />
         ))}
         <View style={styles.chipRow}>
           <Chip label="ALL REVIEWS" onPress={() => router.push(`/app/${app.id}/reviews`)} />
@@ -441,12 +444,12 @@ function VideoThumb({ app }: { app: App }) {
 
 const styles = StyleSheet.create({
   missing: { padding: 24, color: C.textSecondary, fontFamily: F.regular, fontSize: 16 },
-  header: { height: 104, backgroundColor: '#E3E3E3' },
-  headText: { position: 'absolute', left: 114, right: 10, top: 8 },
+  header: { height: 138, backgroundColor: '#E3E3E3' },
+  headText: { position: 'absolute', left: 136, right: 10, top: 8 },
   name: { color: C.textPrimary, fontFamily: F.regular, fontSize: 22, lineHeight: 27 },
   dev: { color: C.textSecondary, fontFamily: F.regular, fontSize: 13, flexShrink: 1 },
-  buttons: { position: 'absolute', right: 10, bottom: 8, width: 120 },
-  progressArea: { position: 'absolute', left: 114, right: 6, bottom: 12, flexDirection: 'row', alignItems: 'flex-end' },
+  buttons: { position: 'absolute', right: 10, bottom: 10, width: 140 },
+  progressArea: { position: 'absolute', left: 136, right: 6, bottom: 14, flexDirection: 'row', alignItems: 'flex-end' },
   progressText: { color: '#9A9A9A', fontFamily: F.regular, fontSize: 13 },
   cancel: { width: 34, height: 30, alignItems: 'center', justifyContent: 'center', marginLeft: 6, marginBottom: -8 },
   rule: { height: 2, backgroundColor: C.accent },
@@ -467,15 +470,17 @@ const styles = StyleSheet.create({
   body: { color: C.textSecondary, fontFamily: F.regular, fontSize: 15, lineHeight: 22 },
   myTitle: { color: C.textPrimary, fontFamily: F.bold, fontSize: 15, marginTop: 8 },
 
-  ratings: { flexDirection: 'row', paddingHorizontal: 10, paddingBottom: 10 },
-  avgBox: { width: 76, alignItems: 'center', borderWidth: 1, borderColor: '#777777', backgroundColor: '#EDEDED', paddingBottom: 5 },
-  avgHead: { alignSelf: 'stretch', height: 25, backgroundColor: '#777777', alignItems: 'center', justifyContent: 'center' },
-  avgHeadText: { color: C.white, fontFamily: F.regular, fontSize: 15 },
-  avgNum: { color: '#555555', fontFamily: F.bold, fontSize: 27, lineHeight: 34 },
-  avgCount: { color: '#555555', fontFamily: F.regular, fontSize: 13, marginTop: 2 },
-  histRow: { flexDirection: 'row', alignItems: 'center', height: 22 },
-  histLabel: { width: 54, color: '#555555', fontFamily: F.regular, fontSize: 14 },
-  histCount: { width: 70, textAlign: 'right', color: '#555555', fontFamily: F.regular, fontSize: 14 },
+  reviewsHead: { paddingTop: 20, paddingBottom: 14 },
+  ratings: { flexDirection: 'row', paddingLeft: 10, paddingRight: 34, paddingBottom: 26 },
+  avgBox: { width: 90, borderWidth: 1, borderColor: '#777777', backgroundColor: '#EDEDED' },
+  avgHead: { height: 32, backgroundColor: '#777777', alignItems: 'center', justifyContent: 'center' },
+  avgHeadText: { color: C.white, fontFamily: F.regular, fontSize: 17 },
+  avgBody: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  avgNum: { color: '#555555', fontFamily: F.bold, fontSize: 34, lineHeight: 40 },
+  avgCount: { color: '#555555', fontFamily: F.regular, fontSize: 16, marginTop: 4 },
+  histRow: { flexDirection: 'row', alignItems: 'center', height: 27 },
+  histLabel: { width: 62, color: '#555555', fontFamily: F.regular, fontSize: 16 },
+  histCount: { width: 86, textAlign: 'right', color: '#555555', fontFamily: F.regular, fontSize: 16 },
   chipRow: { alignItems: 'flex-end', paddingRight: 16, paddingVertical: 8 },
 
   devRow: { height: 46, justifyContent: 'center', paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#DDDDDD' },

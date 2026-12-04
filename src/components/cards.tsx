@@ -8,7 +8,7 @@ import { statusOf, useStore } from '@/state/store';
 import { C, F, money } from '@/theme';
 
 import { useOverlays } from './overlays';
-import { AppIcon, Icon, ProgressBar, Stars, Tap, VerifiedBadge } from './ui';
+import { AppIcon, Icon, OverflowDots, ProgressBar, Stars, Tap, VerifiedBadge } from './ui';
 
 export const openApp = (id: string, action?: 'install' | 'buy') => router.push(action ? `/app/${id}?action=${action}` : `/app/${id}`);
 
@@ -95,7 +95,7 @@ export const ListCard = React.memo(function ListCard({
           </Tap>
         ) : (
           <Tap onPress={onMenu} style={styles.cardOverflow} accessibilityLabel="More options" hitSlop={6}>
-            <Icon name="dots-vertical" size={20} color="#B2B2B2" />
+            <OverflowDots size={20} color="#B2B2B2" />
           </Tap>
         )}
       </View>
@@ -108,7 +108,7 @@ export const ListCard = React.memo(function ListCard({
 
 export const GRID_CARD_H = 177;
 
-export const GridCard = React.memo(function GridCard({ app, width }: { app: App; width: number }) {
+export const GridCard = React.memo(function GridCard({ app, width, rank }: { app: App; width: number; rank?: number }) {
   const { state } = useStore();
   const onMenu = useCardMenu(app);
   const s = statusOf(state, app.id);
@@ -123,13 +123,13 @@ export const GridCard = React.memo(function GridCard({ app, width }: { app: App;
           {s.kind === 'busy' ? <ProgressBar progress={s.progress ?? -1} height={3} style={{ width: 60, marginTop: 6 }} /> : <Text style={styles.gridPrice}>{s.label}</Text>}
         </View>
         <Text numberOfLines={2} style={styles.gridTitle}>
-          {app.name}
+          {rank ? `${rank}. ${app.name}` : app.name}
         </Text>
         <View style={styles.gridStars}>
           <Stars rating={app.rating} size={11} />
         </View>
         <Tap onPress={onMenu} style={styles.gridOverflow} accessibilityLabel="More options" hitSlop={8}>
-          <Icon name="dots-vertical" size={19} color="#B2B2B2" />
+          <OverflowDots size={19} color="#B2B2B2" />
         </Tap>
       </View>
     </Tap>
@@ -189,7 +189,7 @@ export function gridMetrics(contentWidth: number) {
   return { cols, cardW };
 }
 
-export function AppGrid({ apps, header }: { apps: App[]; header?: React.ReactElement }) {
+export function AppGrid({ apps, header, ranked }: { apps: App[]; header?: React.ReactElement; ranked?: boolean }) {
   const w = useContentWidth();
   const { cols, cardW } = gridMetrics(w);
   return (
@@ -198,7 +198,7 @@ export function AppGrid({ apps, header }: { apps: App[]; header?: React.ReactEle
       data={apps}
       numColumns={cols}
       keyExtractor={(a, i) => `${a.id}-${i}`}
-      renderItem={({ item }) => <GridCard app={item} width={cardW} />}
+      renderItem={({ item, index }) => <GridCard app={item} width={cardW} rank={ranked ? index + 1 : undefined} />}
       columnWrapperStyle={{ gap: 8, paddingHorizontal: 8 }}
       ListHeaderComponent={header ?? <View style={{ height: 5 }} />}
       contentContainerStyle={{ paddingBottom: 8 }}

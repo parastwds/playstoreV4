@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import React, { useMemo } from 'react';
 
-import { overflowAction, searchAction, storeMenu } from '@/components/menus';
+import { overflowAction, searchAction, storeMenu, useChartLayoutItem } from '@/components/menus';
 import { useOverlays } from '@/components/overlays';
 import { listTabs } from '@/components/StoreTabs';
 import { TabbedPager } from '@/components/TabbedPager';
@@ -13,10 +13,11 @@ export default function Category() {
   const kind = asKind(params.kind);
   const category = categoryFromSlug(kind, String(params.slug));
   const { showMenu } = useOverlays();
+  const layoutItem = useChartLayoutItem();
   const tabs = useMemo(() => listTabs(kind, category), [kind, category]);
   return (
     <Screen>
-      <ActionBar title={category} actions={[searchAction(), overflowAction(showMenu, storeMenu())]} />
+      <ActionBar title={category} actions={[searchAction(), overflowAction(showMenu, [layoutItem, ...storeMenu()])]} />
       <TabbedPager tabs={tabs} initial={0} />
     </Screen>
   );
